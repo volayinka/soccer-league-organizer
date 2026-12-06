@@ -25,15 +25,17 @@ public class LeagueManager {
         // Prints out how many players were loaded, using %d as a placeholder for the whole number (players.length).
         System.out.printf("There are currently %d registered players.%n", players.length);
 
-        // Creates a new empty Map to hold the menu options. Each entry will pair a short command (the key) with a description (the value).
-        Map<String, String> menu = new HashMap<>();
+        // Creates a new empty Map to hold the menu options. Each entry will pair a short command (the key) with a description (the value) in the order they're added.
+        Map<String, String> menu = new LinkedHashMap<>();
         menu.put("createTeam", "Create a new team");
         menu.put("addPlayer", "Add a player to a team");
-        menu.put("quit", "Exit the program");
         menu.put("removePlayer", "Remove a player from a team");
         menu.put("roster", "Print a team roster");
         menu.put("heightreport", "View a team height report");
         menu.put("balancereport", "View the league balance report");
+        menu.put("quit", "Exit the program");
+
+
 
 
         // Creates an empty List to hold every Team object that gets created while the program runs.
@@ -238,18 +240,15 @@ public class LeagueManager {
         System.out.println();
     }
 
-    // Groups a team's players into the required height ranges and lists each player's name under their range.
-    private static void printHeightReport(Team team) {
-        System.out.printf("%n%s height report%n", team.getTeamName());
-        if (team.getPlayers().isEmpty()) {
-            System.out.println("No players yet.");
-            return;
-        }
+    // Groups a team's players into the required height ranges.
+    static Map<String, List<Player>> groupPlayersByHeight(Team team) {
+
         // Each range's label maps to the list of players whose height falls in it.
         Map<String, List<Player>> ranges = new LinkedHashMap<>();
         ranges.put("35-40 inches", new ArrayList<>());
         ranges.put("41-46 inches", new ArrayList<>());
         ranges.put("47-50 inches", new ArrayList<>());
+
 
         for (Player p : team.getPlayers()) {
             int height = p.getHeightInInches();
@@ -261,6 +260,20 @@ public class LeagueManager {
                 ranges.get("47-50 inches").add(p);
             }
         }
+
+        return ranges;
+    }
+
+    // Prints each height range with the players' names.
+    private static void printHeightReport(Team team) {
+        Map<String, List<Player>> ranges = groupPlayersByHeight(team);
+
+        System.out.printf("%n%s height report%n", team.getTeamName());
+        if (team.getPlayers().isEmpty()) {
+            System.out.println("No players yet.");
+            return;
+        }
+
 
         for (Map.Entry<String, List<Player>> entry : ranges.entrySet()) {
             List<Player> playersInRange = entry.getValue();
