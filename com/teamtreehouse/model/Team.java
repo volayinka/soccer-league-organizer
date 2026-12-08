@@ -39,4 +39,8 @@ public class Team {
     public Set<Player> getPlayers() {
         return players;
     }
+
+    public void addPlayer(Player player) {
+        players.add(player);
+    }
 }
